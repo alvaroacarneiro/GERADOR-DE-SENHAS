@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Password Generator | Álvaro Carneiro</title>
+    <style>
+        /* ----- RESET & GLOBAL ----- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0B0E14;
+            padding: 20px;
+        }
+
+        .container {
+            background: #141A24;
+            max-width: 520px;
+            width: 100%;
+            padding: 2.5rem 2rem;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        h1 { color: #EEF2F6; font-size: 1.6rem; display: flex; gap: 10px; align-items: center; }
+        .sub { color: #7A8A9E; font-size: 0.9rem; margin-bottom: 2rem; padding-left: 14px; border-left: 3px solid #2D8CFF; }
+
+        /* Display da senha */
+        .display {
+            background: #0E131C;
+            border-radius: 16px;
+            padding: 0.8rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #252E3D;
+            margin-bottom: 1.5rem;
+            transition: 0.2s;
+        }
+        .display:focus-within { border-color: #2D8CFF; box-shadow: 0 0 0 3px rgba(45,140,255,0.15); }
+        #password {
+            background: transparent;
+            border: none;
+            color: #EEF2F6;
+            font-size: 1.4rem;
+            font-weight: 500;
+            font-family: 'Courier New', monospace;
+            width: 100%;
+            outline: none;
+            letter-spacing: 1px;
+        }
+        #password::placeholder { color: #3A4758; font-weight: 400; }
+        .btn-icon {
+            background: transparent;
+            border: none;
+            color: #7A8A9E;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 5px 8px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .btn-icon:hover { background: #252E3D; color: #EEF2F6; }
+        .btn-icon.copied { color: #2ECC71; }
+
+        /* Medidor de força */
+        .strength-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 1.8rem;
+        }
+        .bar {
+            flex: 1;
+            height: 6px;
+            background: #1C2532;
+            border-radius: 10px;
+            display: flex;
+            overflow: hidden;
+        }
+        .seg { flex: 1; height: 100%; transition: 0.3s; border-right: 1px solid #141A24; }
+        .seg:last-child { border-right: none; }
+        #strengthLabel {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #7A8A9E;
+            min-width: 60px;
+            text-align: right;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Controles */
+        .controls { display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2rem; }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .slider-row label { color: #BCC9DB; font-weight: 500; min-width: 70px; }
+        .slider-row input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            background: #1C2532;
+            height: 5px;
+            border-radius: 10px;
+            outline: none;
+        }
+        .slider-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #2D8CFF;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(45,140,255,0.3);
+        }
+        .slider-row input[type="range"]::-moz-range-thumb {
+            width: 18px; height: 18px; background: #2D8CFF;
+            border: none; border-radius: 50%; cursor: pointer;
+        }
+        #lengthDisplay {
+            background: #0E131C;
+            color: #EEF2F6;
+            font-weight: 700;
+            font-size: 1.2rem;
+            min-width: 40px;
+            text-align: center;
+            padding: 2px 8px;
+            border-radius: 8px;
+            border: 1px solid #252E3D;
+            font-family: 'Courier New', monospace;
+        }
+
+        .checks {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 20px;
+        }
+        .checks label {
+            color: #BCC9DB;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .checks label:hover { color: #EEF2F6; }
+        .checks input[type="checkbox"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #0E131C;
+            border: 2px solid #3A4758;
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            transition: 0.15s;
+        }
+        .checks input[type="checkbox"]:checked {
+            background: #2D8CFF;
+            border-color: #2D8CFF;
+        }
+        .checks input[type="checkbox"]:checked::after {
+            content: "✓";
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            position: absolute;
+            top: -2px;
+            left: 2px;
+        }
+        .checks input[type="checkbox"]:hover { border-color: #7A8A9E; }
+
+        .btn-generate {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #2D8CFF, #1A5FCC);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 8px 24px rgba(45,140,255,0.25);
+        }
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(45,140,255,0.35);
+            filter: brightness(1.1);
+        }
+        .btn-generate:active { transform: scale(0.98); }
+
+        @media (max-width: 480px) {
+            .container { padding: 1.5rem 1.2rem; }
+            h1 { font-size: 1.3rem; }
+            .checks { grid-template-columns: 1fr; }
+            #password { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Gerador de Senhas</h1>
+        <div class="sub">Crie senhas fortes e únicas em segundos</div>
+
+        <!-- Display -->
+        <div class="display">
+            <input type="text" id="password" placeholder="Clique em Gerar" readonly />
+            <div>
+                <button class="btn-icon" id="copyBtn" title="Copiar">📋</button>
+                <button class="btn-icon" id="refreshBtn" title="Gerar nova">🔄</button>
+            </div>
+        </div>
+
+        <!-- Strength -->
+        <div class="strength-area">
+            <div class="bar">
+                <div class="seg" id="seg1"></div>
+                <div class="seg" id="seg2"></div>
+                <div class="seg" id="seg3"></div>
+                <div class="seg" id="seg4"></div>
+            </div>
+            <span id="strengthLabel">Fraca</span>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="slider-row">
+                <label for="lengthSlider">Tamanho</label>
+                <input type="range" id="lengthSlider" min="6" max="64" value="16" />
+                <span id="lengthDisplay">16</span>
+            </div>
+            <div class="checks">
+                <label><input type="checkbox" id="chkUpper" checked /> A-Z (Maiúsculas)</label>
+                <label><input type="checkbox" id="chkLower" checked /> a-z (Minúsculas)</label>
+                <label><input type="checkbox" id="chkNumbers" checked /> 0-9 (Números)</label>
+                <label><input type="checkbox" id="chkSymbols" checked /> !@#$ (Símbolos)</label>
+                <label style="grid-column: 1 / -1; color: #7A8A9E;">
+                    <input type="checkbox" id="chkExclude" /> Evitar ambíguos (il1Lo0O)
+                </label>
+            </div>
+        </div>
+
+        <button class="btn-generate" id="generateBtn">⚡ Gerar Senha Forte</button>
+    </div>
+
+    <script>
+        // ----- DOM REFS -----
+        const passwordEl = document.getElementById('password');
+        const lengthSlider = document.getElementById('lengthSlider');
+        const lengthDisplay = document.getElementById('lengthDisplay');
+        const chkUpper = document.getElementById('chkUpper');
+        const chkLower = document.getElementById('chkLower');
+        const chkNumbers = document.getElementById('chkNumbers');
+        const chkSymbols = document.getElementById('chkSymbols');
+        const chkExclude = document.getElementById('chkExclude');
+        const generateBtn = document.getElementById('generateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const seg1 = document.getElementById('seg1');
+        const seg2 = document.getElementById('seg2');
+        const seg3 = document.getElementById('seg3');
+        const seg4 = document.getElementById('seg4');
+        const strengthLabel = document.getElementById('strengthLabel');
+
+        // ----- CHARACTER SETS -----
+        const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const LOWER = 'abcdefghijklmnopqrstuvwxyz';
+        const NUMBERS = '0123456789';
+        const SYMBOLS = '!@#$%^&*()_+-=[]{}|;:,.<>?/~`';
+        const AMBIGUOUS = 'il1Lo0O';
+
+        // ----- CORE FUNCTION -----
+        function generatePassword() {
+            // 1. Build charset
+            let charset = '';
+            if (chkUpper.checked) charset += UPPER;
+            if (chkLower.checked) charset += LOWER;
+            if (chkNumbers.checked) charset += NUMBERS;
+            if (chkSymbols.checked) charset += SYMBOLS;
+
+            // Fallback: if nothing selected, force lowercase
+            if (charset.length === 0) {
+                charset = LOWER;
+                chkLower.checked = true;
+            }
+
+            // 2. Remove ambiguous chars if checked
+            let finalCharset = charset;
+            if (chkExclude.checked) {
+                for (let char of AMBIGUOUS) {
+                    finalCharset = finalCharset.replaceAll(char, '');
+                }
+                if (finalCharset.length === 0) finalCharset = charset; // safety
+            }
+
+            // 3. Generate
+            const length = parseInt(lengthSlider.value);
+            let password = '';
+            for (let i = 0; i < length; i++) {
+                const randomIndex = Math.floor(Math.random() * finalCharset.length);
+                password += finalCharset[randomIndex];
+            }
+
+            // 4. Ensure at least one of each selected type (optional but good practice)
+            // We'll just return what we have, it's random enough.
+            return password;
+        }
+
+        // ----- UPDATE PASSWORD & STRENGTH -----
+        function updatePassword() {
+            const pwd = generatePassword();
+            passwordEl.value = pwd;
+            updateStrength(pwd);
+        }
+
+        // ----- STRENGTH METER -----
+        function updateStrength(password) {
+            let score = 0;
+            const len = password.length;
+
+            // Length criteria
+            if (len >= 12) score += 2;
+            else if (len >= 8) score += 1;
+
+            // Character diversity
+            const hasUpper = /[A-Z]/.test(password);
+            const hasLower = /[a-z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            const hasSymbol = /[^A-Za-z0-9]/.test(password);
+
+            let types = 0;
+            if (hasUpper) types++;
+            if (hasLower) types++;
+            if (hasNumber) types++;
+            if (hasSymbol) types++;
+
+            if (types >= 3) score += 2;
+            else if (types >= 2) score += 1;
+
+            // Bonus for high length + complexity
+            if (len >= 16 && types >= 3) score += 1;
+
+            // Mapping score to 0-4
+            let level = 0;
+            if (score <= 1) level = 0;
+            else if (score <= 3) level = 1;
+            else if (score <= 4) level = 2;
+            else if (score <= 5) level = 3;
+            else level = 4;
+
+            const colors = ['#E74C3C', '#E67E22', '#F1C40F', '#3498DB', '#2ECC71'];
+            const labels = ['Fraca', 'Média', 'Boa', 'Forte', 'Muito Forte'];
+            const segments = [seg1, seg2, seg3, seg4];
+
+            // Reset all
+            segments.forEach(seg => seg.style.background = '#1C2532');
+
+            // Fill based on level
+            for (let i = 0; i <= level; i++) {
+                if (i < segments.length) {
+                    segments[i].style.background = colors[Math.min(level, colors.length - 1)];
+                }
+            }
+            // If level is 0, we keep the first red, but if password is empty
+            if (password.length === 0) {
+                segments.forEach(seg => seg.style.background = '#1C2532');
+                strengthLabel.textContent = '---';
+                return;
+            }
+
+            strengthLabel.textContent = labels[Math.min(level, labels.length - 1)];
+            strengthLabel.style.color = colors[Math.min(level, colors.length - 1)];
+        }
+
+        // ----- EVENTS -----
+        generateBtn.addEventListener('click', updatePassword);
+        refreshBtn.addEventListener('click', updatePassword);
+
+        // Copy with feedback
+        copyBtn.addEventListener('click', async () => {
+            const text = passwordEl.value;
+            if (!text || text === 'Clique em Gerar') return;
+            try {
+                await navigator.clipboard.writeText(text);
+                copyBtn.textContent = '✅';
+                copyBtn.classList.add('copied');
+                setTimeout(() => {
+                    copyBtn.textContent = '📋';
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            } catch (err) {
+                alert('Não foi possível copiar.');
+            }
+        });
+
+        // Slider sync
+        lengthSlider.addEventListener('input', () => {
+            lengthDisplay.textContent = lengthSlider.value;
+        });
+
+        // Generate on any checkbox change (optional)
+        document.querySelectorAll('.checks input').forEach(input => {
+            input.addEventListener('change', updatePassword);
+        });
+
+        // Also generate when slider changes (after release)
+        lengthSlider.addEventListener('change', updatePassword);
+
+        // ----- INITIAL GENERATE -----
+        updatePassword();
+    </script>
+</body>
+</html>
