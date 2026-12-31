@@ -10,7 +10,7 @@ Um gerador de senhas moderno, interativo e totalmente funcional, desenvolvido co
 ## 🌐 Demonstração ao Vivo
 
 Acesse a versão online do projeto:  
-[**Gerador de Senhas – Demo**]([https://alvaroacarneiro.github.io/GERADOR-DE-SENHAS/])  
+[**Gerador de Senhas – Demo**](https://alvaroacarneiro.github.io/GERADOR-DE-SENHAS/)  
 *(Atualize o link após o deploy)*
 
 ---
